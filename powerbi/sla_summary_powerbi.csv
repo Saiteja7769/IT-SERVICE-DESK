@@ -1,0 +1,5 @@
+priority,total,met,breached,compliance_pct,avg_resolution_hours
+P1 - Critical,6,4,2,66.7,3.24
+P2 - High,10,6,4,60.0,5.9
+P3 - Medium,9,7,2,77.8,18.2
+P4 - Low,5,5,0,100.0,29.33

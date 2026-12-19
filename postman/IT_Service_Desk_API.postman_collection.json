@@ -1,0 +1,98 @@
+{
+  "info": {
+    "name": "IT Service Desk & Incident Analytics API",
+    "description": "Postman v2.1 collection for testing all FastAPI ITSM endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "incident_id", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/health"
+      }
+    },
+    {
+      "name": "List All Incidents",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/incidents"
+      }
+    },
+    {
+      "name": "Filter Incidents (Open P1/P2)",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/incidents?status=In Progress&priority=P1 - Critical"
+      }
+    },
+    {
+      "name": "Create New Incident",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"VPN split-tunnel DNS failure for Audit team\",\n  \"description\": \"Consultants on macOS 14 cannot resolve internal audit sharepoint hostnames over VPN.\",\n  \"category\": \"Network\",\n  \"priority\": \"P2 - High\",\n  \"impact\": \"Department\",\n  \"department\": \"Audit\",\n  \"reporter_name\": \"Aarav Sharma\",\n  \"reporter_email\": \"aarav.sharma@enterprise.com\"\n}"
+        },
+        "url": "{{base_url}}/api/incidents"
+      }
+    },
+    {
+      "name": "Get Incident Details",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/incidents/{{incident_id}}"
+      }
+    },
+    {
+      "name": "Update Incident Status & Resolution",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Resolved\",\n  \"assigned_to\": \"Vikram Mehta\",\n  \"root_cause\": \"Stale DNS suffix list in VPN profile\",\n  \"resolution_notes\": \"Pushed updated AnyConnect XML profile with internal DNS suffixes.\",\n  \"updated_by\": \"Vikram Mehta\"\n}"
+        },
+        "url": "{{base_url}}/api/incidents/{{incident_id}}"
+      }
+    },
+    {
+      "name": "Add Work Note Comment",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"author\": \"Vikram Mehta\",\n  \"role\": \"IT Support\",\n  \"body\": \"Verified DNS resolution on test macOS endpoint after profile push.\"\n}"
+        },
+        "url": "{{base_url}}/api/incidents/{{incident_id}}/comments"
+      }
+    },
+    {
+      "name": "Get Analytics Summary",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/analytics/summary"
+      }
+    },
+    {
+      "name": "Get 30-Day Incident Trends",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/analytics/trends?days=30"
+      }
+    },
+    {
+      "name": "Export Power BI CSV",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/analytics/export/csv"
+      }
+    }
+  ]
+}

@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IT Service Desk &amp; Incident Analytics</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">ITSM</div>
+        <div>
+          <h1>IT Service Desk &amp; Incident Analytics</h1>
+          <p class="subtitle">KPMG-Aligned Enterprise Incident &amp; SLA Management</p>
+        </div>
+      </div>
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="dashboard" role="tab">Analytics Dashboard</button>
+        <button class="nav-tab" data-tab="workbench" role="tab">Support Workbench</button>
+        <button class="nav-tab" data-tab="portal" role="tab">Employee Portal</button>
+      </nav>
+      <div class="topbar-actions">
+        <a href="/api/analytics/export/csv" class="btn btn-outline" download>Export Power BI CSV</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: ANALYTICS DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Incidents</span>
+          <strong class="kpi-value" id="kpi-total">--</strong>
+          <span class="kpi-sub" id="kpi-resolved-sub">-- resolved</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Open Backlog</span>
+          <strong class="kpi-value" id="kpi-open">--</strong>
+          <span class="kpi-sub" id="kpi-critical-sub">-- P1 critical open</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">SLA Compliance</span>
+          <strong class="kpi-value accent" id="kpi-sla">--%</strong>
+          <span class="kpi-sub" id="kpi-breached-sub">-- breached / -- at risk</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Mean Time to Resolve</span>
+          <strong class="kpi-value" id="kpi-mttr">-- hrs</strong>
+          <span class="kpi-sub">Across resolved &amp; closed</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>Incident Volume Trend (Created vs. Resolved)</h2>
+            <span class="badge-muted">Last 30 Days</span>
+          </div>
+          <div id="trend-chart" class="chart-container"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Incidents by Category</h2>
+            <span class="badge-muted">Distribution</span>
+          </div>
+          <div id="category-bars" class="bar-list"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h2>SLA Performance by Priority</h2>
+            <span class="badge-muted">ITIL Targets</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Priority</th>
+                  <th class="num">Total</th>
+                  <th class="num">Met</th>
+                  <th class="num">Breached</th>
+                  <th class="num">Compliance</th>
+                  <th class="num">Avg MTTR</th>
+                </tr>
+              </thead>
+              <tbody id="sla-priority-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Support Engineer Workload</h2>
+            <span class="badge-muted">Assignment &amp; Resolution</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Engineer</th>
+                  <th class="num">Total</th>
+                  <th class="num">Open</th>
+                  <th class="num">Resolved</th>
+                  <th class="num">Breached</th>
+                  <th class="num">Avg MTTR</th>
+                </tr>
+              </thead>
+              <tbody id="engineer-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SUPPORT WORKBENCH -->
+    <section id="tab-workbench" class="tab-panel">
+      <div class="card">
+        <div class="filters-bar">
+          <input type="text" id="filter-search" placeholder="Search ticket #, title, or reporter..." />
+          <select id="filter-status">
+            <option value="">All Statuses</option>
+            <option value="Open">Open</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Pending">Pending</option>
+            <option value="Resolved">Resolved</option>
+            <option value="Closed">Closed</option>
+          </select>
+          <select id="filter-priority">
+            <option value="">All Priorities</option>
+            <option value="P1 - Critical">P1 - Critical</option>
+            <option value="P2 - High">P2 - High</option>
+            <option value="P3 - Medium">P3 - Medium</option>
+            <option value="P4 - Low">P4 - Low</option>
+          </select>
+          <select id="filter-category">
+            <option value="">All Categories</option>
+            <option value="Network">Network</option>
+            <option value="Hardware">Hardware</option>
+            <option value="Software">Software</option>
+            <option value="Access & IAM">Access &amp; IAM</option>
+            <option value="Security">Security</option>
+            <option value="Cloud & Infra">Cloud &amp; Infra</option>
+          </select>
+          <select id="filter-sla">
+            <option value="">All SLA States</option>
+            <option value="On Track">On Track</option>
+            <option value="At Risk">At Risk</option>
+            <option value="Breached">Breached</option>
+            <option value="Met">Met</option>
+          </select>
+          <button id="btn-reset-filters" class="btn btn-secondary">Reset</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="interactive-table">
+            <thead>
+              <tr>
+                <th>Ticket #</th>
+                <th>Title &amp; Department</th>
+                <th>Category</th>
+                <th>Priority</th>
+                <th>Status</th>
+                <th>SLA State</th>
+                <th>Assignee</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody id="incidents-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EMPLOYEE PORTAL -->
+    <section id="tab-portal" class="tab-panel">
+      <div class="grid-portal">
+        <div class="card">
+          <div class="card-header">
+            <h2>Report a Technical Issue</h2>
+            <span class="badge-muted">Auto-calculates SLA target</span>
+          </div>
+          <form id="incident-form" class="form-grid">
+            <div class="form-group full">
+              <label for="inc-title">Issue Summary *</label>
+              <input type="text" id="inc-title" required minlength="3" placeholder="e.g., VPN client disconnects every 10 minutes" />
+            </div>
+
+            <div class="form-group">
+              <label for="inc-category">Category *</label>
+              <select id="inc-category" required>
+                <option value="Network">Network</option>
+                <option value="Hardware">Hardware</option>
+                <option value="Software">Software</option>
+                <option value="Access & IAM">Access &amp; IAM</option>
+                <option value="Security">Security</option>
+                <option value="Cloud & Infra">Cloud &amp; Infra</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="inc-priority">Priority *</label>
+              <select id="inc-priority" required>
+                <option value="P1 - Critical">P1 - Critical (4h SLA)</option>
+                <option value="P2 - High">P2 - High (8h SLA)</option>
+                <option value="P3 - Medium" selected>P3 - Medium (24h SLA)</option>
+                <option value="P4 - Low">P4 - Low (72h SLA)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="inc-impact">Business Impact *</label>
+              <select id="inc-impact" required>
+                <option value="Individual">Individual</option>
+                <option value="Department" selected>Department</option>
+                <option value="Enterprise">Enterprise</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="inc-department">Department *</label>
+              <input type="text" id="inc-department" required placeholder="e.g., Advisory, Finance, Audit" />
+            </div>
+
+            <div class="form-group">
+              <label for="inc-reporter-name">Your Name *</label>
+              <input type="text" id="inc-reporter-name" required placeholder="e.g., Aarav Sharma" />
+            </div>
+
+            <div class="form-group">
+              <label for="inc-reporter-email">Work Email *</label>
+              <input type="email" id="inc-reporter-email" required placeholder="aarav.sharma@enterprise.com" />
+            </div>
+
+            <div class="form-group full">
+              <label for="inc-description">Detailed Description *</label>
+              <textarea id="inc-description" rows="4" required minlength="5" placeholder="Describe error messages, affected systems, and steps to reproduce..."></textarea>
+            </div>
+
+            <div class="form-actions full">
+              <button type="submit" class="btn btn-primary">Submit Incident</button>
+              <span id="form-feedback" class="feedback-msg"></span>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Recent Submissions</h2>
+            <span class="badge-muted">Live Queue</span>
+          </div>
+          <div id="portal-recent-list" class="recent-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- INCIDENT INVESTIGATION DRAWER -->
+  <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+  <aside id="incident-drawer" class="drawer hidden" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <span id="drawer-ticket" class="ticket-badge">INC-2026-0000</span>
+        <h2 id="drawer-title">Incident Title</h2>
+      </div>
+      <button id="drawer-close" class="btn-icon" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="drawer-body">
+      <div class="meta-strip" id="drawer-meta"></div>
+      <p class="drawer-desc" id="drawer-desc"></p>
+
+      <form id="drawer-update-form" class="drawer-section">
+        <h3>Triage &amp; Resolution</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="edit-status">Status</label>
+            <select id="edit-status">
+              <option value="Open">Open</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Pending">Pending</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Closed">Closed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-priority">Priority</label>
+            <select id="edit-priority">
+              <option value="P1 - Critical">P1 - Critical</option>
+              <option value="P2 - High">P2 - High</option>
+              <option value="P3 - Medium">P3 - Medium</option>
+              <option value="P4 - Low">P4 - Low</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label for="edit-assignee">Assigned Engineer</label>
+            <input type="text" id="edit-assignee" placeholder="e.g., Vikram Mehta, Priya Nair, Neha Kapoor" />
+          </div>
+          <div class="form-group full">
+            <label for="edit-root-cause">Root Cause Analysis</label>
+            <input type="text" id="edit-root-cause" placeholder="Identified technical root cause..." />
+          </div>
+          <div class="form-group full">
+            <label for="edit-resolution">Resolution Notes</label>
+            <textarea id="edit-resolution" rows="3" placeholder="Steps taken to resolve or mitigate..."></textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save Changes</button>
+          <span id="drawer-feedback" class="feedback-msg"></span>
+        </div>
+      </form>
+
+      <div class="drawer-section">
+        <h3>Work Notes &amp; Comments</h3>
+        <div id="drawer-comments" class="timeline"></div>
+        <form id="comment-form" class="comment-box">
+          <input type="text" id="comment-author" placeholder="Your name (e.g., Vikram Mehta)" required />
+          <textarea id="comment-body" rows="2" placeholder="Add investigation note or update..." required></textarea>
+          <button type="submit" class="btn btn-secondary">Add Note</button>
+        </form>
+      </div>
+
+      <div class="drawer-section">
+        <h3>Audit Trail</h3>
+        <div id="drawer-audit" class="timeline muted-timeline"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
